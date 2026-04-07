@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Stopwatch</title>
+</head>
+<body>
+    <h1>Simple Stopwatch</h1>
+      <p id="timer">00:00:00</p>
+        <button id="start">Start</button>
+        <button id="stop">Stop</button>
+        <button id="reset">Reset</button>
+        <button id="lap">Lap</button>
+
+        <!-- ✅ Lap list with id="laps" -->
+        <ol id="laps"></ol>
+
+</body>
+<script>
+    let timerInterval = null;
+    let elapsedTime   = 0;
+
+    const timerDisplay = document.getElementById('timer');
+    const startBtn     = document.getElementById('start');
+    const stopBtn      = document.getElementById('stop');
+    const resetBtn     = document.getElementById('reset');
+    const lapBtn       = document.getElementById('lap');
+    const lapsList     = document.getElementById('laps');  // ✅ id="laps"
+
+    function formatTime(ms) {
+        const minutes    = Math.floor(ms / 60000);
+        const seconds    = Math.floor((ms % 60000) / 1000);
+        const hundredths = Math.floor((ms % 1000) / 10);
+        return (
+            String(minutes).padStart(2, '0')    + ':' +
+            String(seconds).padStart(2, '0')    + ':' +
+            String(hundredths).padStart(2, '0')
+        );
+    }
+
+    // START
+    startBtn.addEventListener('click', () => {
+        if (timerInterval !== null) return;
+
+        const startTime = Date.now() - elapsedTime;
+        timerInterval = setInterval(() => {
+            elapsedTime = Date.now() - startTime;
+            timerDisplay.textContent = formatTime(elapsedTime);
+        }, 10);
+    });
+
+    // STOP
+    stopBtn.addEventListener('click', () => {
+        if (timerInterval === null) return;
+
+        clearInterval(timerInterval);
+        timerInterval = null;
+    });
+
+    // RESET ✅
+    resetBtn.addEventListener('click', () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        elapsedTime   = 0;
+        timerDisplay.textContent = '00:00:00';  // Reset display
+        lapsList.innerHTML = '';                 // Clear all laps
+    });
+
+    // LAP ✅
+    lapBtn.addEventListener('click', () => {
+        if (timerInterval === null) return;
+
+        const lapItem  = document.createElement('li');
+        lapItem.textContent = `${formatTime(elapsedTime)}`;
+        lapsList.appendChild(lapItem);           // Append to #laps
+    });
+</script>
+</html>
