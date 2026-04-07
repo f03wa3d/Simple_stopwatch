@@ -3,29 +3,76 @@
 <head>
     <meta charset="UTF-8">
     <title>Simple Stopwatch</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+
+      body {
+        text-align: center;
+        font-family: 'Inter', sans-serif;
+        background-color: #0a0a0a;
+        background-image:
+          radial-gradient(ellipse at 20% 20%, rgba(0, 200, 255, 0.05) 0%, transparent 60%),
+          radial-gradient(ellipse at 80% 80%, rgba(120, 0, 255, 0.05) 0%, transparent 60%);
+        min-height: 100vh;
+        margin: 0;
+      }
+
+      h1 {
+        font-size: 2.8rem;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        background: linear-gradient(135deg, #00c8ff 0%, #a855f7 60%, #ff6ef7 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-top: 2.5rem;
+        margin-bottom: 0.2rem;
+        filter: drop-shadow(0 0 18px rgba(0, 200, 255, 0.35));
+      }
+
+      ol {
+        display: table;
+        margin-left: auto;
+        margin-right: auto;
+        list-style-position: inside;
+      }
+
+      .head1 {
+        color: white;
+      }
+
+      .btn1 {
+        color: aliceblue;
+      }
+
+      .ol1 {
+        color: aliceblue;
+      }
+    </style>
 </head>
 <body>
-    <h1>Simple Stopwatch</h1>
-      <p id="timer">00:00:00</p>
+    <h1 class="head1">Simple Stopwatch</h1>
+      <p class="btn1" id="timer">00:00:00</p>
         <button id="start">Start</button>
         <button id="stop">Stop</button>
         <button id="reset">Reset</button>
         <button id="lap">Lap</button>
 
-        <!-- ✅ Lap list with id="laps" -->
-        <ol id="laps"></ol>
+        <ol class="ol1" id="laps"></ol>
 
 </body>
 <script>
     let timerInterval = null;
     let elapsedTime   = 0;
+    let lastLapTime = 0;
 
     const timerDisplay = document.getElementById('timer');
     const startBtn     = document.getElementById('start');
     const stopBtn      = document.getElementById('stop');
     const resetBtn     = document.getElementById('reset');
     const lapBtn       = document.getElementById('lap');
-    const lapsList     = document.getElementById('laps');  // ✅ id="laps"
+    const lapsList     = document.getElementById('laps');
 
     function formatTime(ms) {
         const minutes    = Math.floor(ms / 60000);
@@ -38,10 +85,8 @@
         );
     }
 
-    // START
     startBtn.addEventListener('click', () => {
         if (timerInterval !== null) return;
-
         const startTime = Date.now() - elapsedTime;
         timerInterval = setInterval(() => {
             elapsedTime = Date.now() - startTime;
@@ -49,30 +94,31 @@
         }, 10);
     });
 
-    // STOP
     stopBtn.addEventListener('click', () => {
         if (timerInterval === null) return;
-
         clearInterval(timerInterval);
         timerInterval = null;
     });
 
-    // RESET ✅
     resetBtn.addEventListener('click', () => {
         clearInterval(timerInterval);
         timerInterval = null;
         elapsedTime   = 0;
-        timerDisplay.textContent = '00:00:00';  // Reset display
-        lapsList.innerHTML = '';                 // Clear all laps
+        timerDisplay.textContent = '00:00:00';
+        lapsList.innerHTML = '';
     });
 
-    // LAP ✅
     lapBtn.addEventListener('click', () => {
         if (timerInterval === null) return;
-
-        const lapItem  = document.createElement('li');
+        const lapItem = document.createElement('li');
         lapItem.textContent = `${formatTime(elapsedTime)}`;
-        lapsList.appendChild(lapItem);           // Append to #laps
+        const lapSplit = elapsedTime - lastLapTime;
+        if (lapSplit > 5000) {
+            lapItem.style.fontWeight = 'bold';
+            lapItem.style.color = 'red';
+        }
+        lastLapTime = elapsedTime;
+        lapsList.appendChild(lapItem);
     });
 </script>
 </html>
